@@ -39,6 +39,7 @@ async def add_camera(home, name="Front Door", placement="outdoor", **extra):
             "camera_entity": f"camera.{first.lower()}",
             "camera_name": name,
             "placement": placement,
+            "alarm": ALARM,
             "phones": list(home.phones.values()),
             **extra,
         },
@@ -127,6 +128,17 @@ async def test_camera_reconnecting_is_not_a_person(home):
     home.hass.states.async_set(SENSOR, "on")
     await settle()
     assert not home.calls["Phone Two"]
+
+
+async def test_first_person_after_restart_is_not_missed(home):
+    """Tapo person sensors stay "unknown" after a restart until they first see someone."""
+    await add_camera(home)
+    home.hass.states.async_set(SENSOR, "unavailable")
+    await settle(0.05)
+    home.hass.states.async_set(SENSOR, "unknown")
+    await settle(0.05)
+    home.hass.states.async_set(SENSOR, "on")
+    await alerts(home)
 
 
 @pytest.mark.parametrize("result", [None, HomeAssistantError("offline"), TimeoutError()])

@@ -42,6 +42,9 @@ storage, and must be reliably viewable.
 - Alarmo leaves `armed_away` for `pending` and then `triggered` during a break-in.
   "Armed away" therefore includes those two states when `arm_mode` is `armed_away`.
   Side effect: coming home during the entry delay can also take an indoor picture.
+- Tapo person sensors stay `unknown` after a restart until their first detection, so a
+  change from `unknown` to `on` counts as a person. `unavailable` to `on` does not.
+- A home can have several Alarmo areas, so the alarm is always chosen by hand.
 - A Local File camera is named after its file, so files end in `_last_person` to avoid
   colliding with the real camera.
 

@@ -51,8 +51,9 @@ blueprint:
             - integration: mobile_app
     alarm:
       name: Alarm
-      description: Used for indoor cameras.
-      default: alarm_control_panel.alarmo
+      description: >-
+        Decides when indoor cameras take pictures. Choose the Alarmo area you arm when
+        you go out. Outdoor cameras ignore it.
       selector:
         entity:
           filter:
@@ -76,10 +77,12 @@ blueprint:
 mode: single
 max_exceeded: silent
 
+# Not limited to "from off": some cameras, such as Tapo, report "unknown" after a restart
+# until they first see someone. Coming back from "unavailable" is a reconnection.
 triggers:
   - trigger: state
     entity_id: !input person_sensor
-    from: "off"
+    not_from: unavailable
     to: "on"
 
 variables:

@@ -7,7 +7,7 @@ after 7 days.
 | | |
 |---|---|
 | Outdoor cameras | Always take pictures |
-| Indoor cameras | Only while Alarmo is armed away |
+| Indoor cameras | Only while Alarmo is armed away. If you never arm it, they never take pictures |
 | How often | At most one picture per camera per minute |
 | If the picture fails | You still get a text alert |
 | If clean-up fails, or storage passes 90% | You get an alert |
@@ -52,6 +52,7 @@ Then restart Home Assistant.
 
 1. Go to **Settings > Automations & scenes > Blueprints** and choose **Person snapshot**.
 2. Fill in the form and save. The camera name you type here is used again in steps 4 and 5.
+   If you have several Alarmo areas, choose the one you arm when you go out.
 3. Open the automation's **⋮** menu and choose **Run actions**.
 
 You should get an alert with a picture. If you do, saving and alerts both work.
@@ -120,6 +121,8 @@ Assistant's media page shows pictures. Choose one to open it.
 |---|---|
 | "The picture could not be saved" | The camera is offline, or has no still picture. Open the camera in Home Assistant. |
 | No alert at all | Check that the person sensor changes when you walk past the camera. Then use **Run actions** to test the rest. |
+| No alert from one camera | Look at the history of its person sensor. If it never changes, check person detection in the camera's own app. |
+| No alert from an indoor camera | The alarm area chosen in its automation was not armed away. |
 | Alert arrives without a picture | The phone could not reach Home Assistant. Check that the app works on mobile data. |
 | Local File says the path is not readable | Do step 3 first, then check the camera name in the path. |
 
