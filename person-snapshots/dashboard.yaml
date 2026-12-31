@@ -1,0 +1,53 @@
+# Dashboard for person snapshots. The guide in README.md says where to paste it.
+#
+# There is one block per camera, starting at "- type: grid". To add a camera, copy a
+# block and change the heading and every "front_door". That word is the camera name you
+# chose in the automation, in lower case with _ for spaces.
+views:
+  - title: Cameras
+    path: cameras
+    icon: mdi:account-eye
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Front door
+            icon: mdi:cctv
+          - type: picture-entity
+            entity: camera.front_door_last_person
+            show_name: false
+            show_state: false
+          - type: markdown
+            text_only: true
+            content: >-
+              {% set seen = (state_attr('sensor.person_snapshots_last_picture', 'times')
+                             or {}).get('front_door') %}
+              {% if seen %}{% set seen = seen | as_datetime | as_local %}
+              Person {{ seen.strftime('%H:%M') if seen.date() == now().date()
+                        else seen.strftime('%a %d %b, %H:%M') }}
+              {% else %}No person seen yet{% endif %}
+
+              [Browse older pictures](/media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fperson_snapshots%2Ffront_door)
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Driveway
+            icon: mdi:cctv
+          - type: picture-entity
+            entity: camera.driveway_last_person
+            show_name: false
+            show_state: false
+          - type: markdown
+            text_only: true
+            content: >-
+              {% set seen = (state_attr('sensor.person_snapshots_last_picture', 'times')
+                             or {}).get('driveway') %}
+              {% if seen %}{% set seen = seen | as_datetime | as_local %}
+              Person {{ seen.strftime('%H:%M') if seen.date() == now().date()
+                        else seen.strftime('%a %d %b, %H:%M') }}
+              {% else %}No person seen yet{% endif %}
+
+              [Browse older pictures](/media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fperson_snapshots%2Fdriveway)

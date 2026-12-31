@@ -61,7 +61,7 @@ storage, and must be reliably viewable.
 |---|---|
 | Blueprint "Person snapshot" | One automation per camera: detect, save, alert, wait |
 | Blueprint "Person snapshots housekeeping" | One automation: daily clean-up and storage warning |
-| Package `person_snapshots.yaml` | Connects the script to Home Assistant, storage sensor, last-seen times |
+| Package `person_snapshots.yaml` | Connects the script to Home Assistant, sends one alert per phone, storage sensor, last-seen times |
 | Script `person_snapshots.sh` | Checks and publishes a picture, deletes old ones, reports storage |
 | Dashboard `person_snapshots.yaml` | Page to paste in, one block per camera |
 

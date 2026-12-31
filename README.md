@@ -75,3 +75,7 @@ cards:
         entity: alarm_control_panel.alarmo
         attribute: open_sensors
         name: Triggered SensorsHow It Works1.The card checks if the ALARMO integration is in a "triggered" state2.If triggered, it accesses the open_sensors attribute which contains information about which sensor triggered the alarm3.It extracts the entity ID of the first triggered sensor4.It attempts to get the friendly name of the sensor, or formats the entity ID if no friendly name is available5.It displays a message indicating which sensor was triggeredTroubleshooting•If the card doesn't show the correct sensor name, check if your ALARMO entity is named correctly in the configuration•Verify that your Aeotec sensors are properly integrated with ALARMO•Use the Home Assistant Developer Tools > States to check the attributes of your ALARMO entity when triggered•Ensure
+
+## Person snapshots
+
+Saves a picture when a camera sees a person, sends it to your phone, and keeps it private. See the [person snapshots guide](person-snapshots/README.md).

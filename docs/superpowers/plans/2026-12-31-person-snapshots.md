@@ -43,12 +43,12 @@ runs clean-up and the storage warning. A package wires the script into Home Assi
 - `usage`: print the used percentage of the disk as a whole number.
 - `PERSON_SNAPSHOTS_DIR` overrides `/media/person_snapshots` for tests.
 
-- [ ] Write tests: publish copies; publish of missing or empty file exits 1 and keeps the old
+- [x] Write tests: publish copies; publish of missing or empty file exits 1 and keeps the old
   latest; names containing `/` or `..` exit 2; cleanup removes an 8-day-old picture, keeps a
   6-day-old one and a non-jpg file; expired latest becomes the placeholder; each of
   `"" 0 -1 abc 366` exits 2 and deletes nothing; cleanup before the first picture exits 0;
   usage prints 0-100.
-- [ ] Run `pytest person-snapshots/tests/test_script.py`, expect failures; implement; expect pass
+- [x] Run `pytest person-snapshots/tests/test_script.py`, expect failures; implement; expect pass
   under both `sh` and BusyBox. Commit.
 
 ### Task 2: Package and camera blueprint
@@ -66,11 +66,11 @@ Test `tests/test_person_snapshot.py`.
 - Blueprint inputs: `person_sensor`, `camera_entity`, `camera_name`, `placement`
   (`outdoor`/`indoor`, no default), `alarm`, `phones`, `cooldown`, `dashboard_path`.
 
-- [ ] Write tests: picture saved and alert sent with `/media/local/...` image; second
+- [x] Write tests: picture saved and alert sent with `/media/local/...` image; second
   detection inside 60 s ignored, after 60 s accepted; indoor table over alarm states;
   unavailable-to-on ignored; no image and camera error both give a text alert; one failing
   phone does not stop the other; manual run works; times kept for two cameras.
-- [ ] Expect failures; implement; expect pass. Commit.
+- [x] Expect failures; implement; expect pass. Commit.
 
 ### Task 3: Housekeeping blueprint
 
@@ -80,17 +80,17 @@ Test `tests/test_housekeeping.py`.
 **Interfaces, consumes:** the actions and storage sensor from Task 2.
 Inputs: `phones`, `days_to_keep` (7), `warn_at` (90), `cleanup_time` (03:30:00).
 
-- [ ] Write tests: runs daily with the chosen days; warns above 90%, silent below; crossing
+- [x] Write tests: runs daily with the chosen days; warns above 90%, silent below; crossing
   90% cleans up first, then warns only if still above; failed clean-up sends an alert.
-- [ ] Expect failures; implement; expect pass. Commit.
+- [x] Expect failures; implement; expect pass. Commit.
 
 ### Task 4: Dashboard, guide and full run
 
 **Files:** Create `person-snapshots/dashboard.yaml`, `person-snapshots/README.md`; add a link
 in the root `README.md`.
 
-- [ ] Start a real Home Assistant 2026.12 with the installed files and test cameras. Follow
+- [x] Start a real Home Assistant 2026.12 with the installed files and test cameras. Follow
   the guide literally: create both automations, run one, add Local File, paste the dashboard.
-- [ ] Check in a browser: picture shows, time shows, browse button opens the camera folder,
+- [x] Check in a browser: picture shows, time shows, browse button opens the camera folder,
   and the saved picture is refused without a login.
-- [ ] Write the guide from what was actually done. Commit and push.
+- [x] Write the guide from what was actually done. Commit and push.
