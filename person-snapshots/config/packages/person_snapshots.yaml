@@ -1,0 +1,60 @@
+# Person snapshots: connects the helper script to Home Assistant.
+# Nothing in this file needs editing. Cameras and phones are chosen in the blueprints.
+
+shell_command:
+  person_snapshots_publish: >-
+    sh /config/person_snapshots/person_snapshots.sh publish "{{ camera }}" "{{ file }}"
+  person_snapshots_cleanup: >-
+    sh /config/person_snapshots/person_snapshots.sh cleanup "{{ days }}"
+
+script:
+  # Sends one alert to one phone. The automations start it separately for each phone,
+  # because an alert to a phone that no longer exists would otherwise stop the rest.
+  person_snapshots_alert:
+    alias: Person snapshots alert
+    icon: mdi:cellphone-message
+    mode: parallel
+    max: 50
+    fields:
+      phone:
+        description: Device ID of the phone.
+      title:
+        description: First line of the alert.
+      message:
+        description: Text of the alert.
+      data:
+        description: Extra options for the Home Assistant app.
+    sequence:
+      - action: "notify.mobile_app_{{ device_attr(phone, 'name') | slugify }}"
+        continue_on_error: true
+        data:
+          title: "{{ title }}"
+          message: "{{ message }}"
+          data: "{{ data | default({}) }}"
+
+command_line:
+  - sensor:
+      name: Person snapshots storage used
+      unique_id: person_snapshots_storage_used
+      command: sh /config/person_snapshots/person_snapshots.sh usage
+      unit_of_measurement: "%"
+      state_class: measurement
+      icon: mdi:harddisk
+      scan_interval: 3600
+
+template:
+  # When each camera last saved a picture. The dashboard reads the "times" attribute.
+  - triggers:
+      - trigger: event
+        event_type: person_snapshot_saved
+    sensor:
+      - name: Person snapshots last picture
+        unique_id: person_snapshots_last_picture
+        device_class: timestamp
+        icon: mdi:account-clock
+        state: "{{ now() }}"
+        attributes:
+          camera: "{{ trigger.event.data.name }}"
+          times: >-
+            {{ dict(this.attributes.get('times', {}),
+                    **{trigger.event.data.camera: now().isoformat()}) }}

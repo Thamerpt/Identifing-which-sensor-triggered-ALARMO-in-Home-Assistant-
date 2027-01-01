@@ -1,0 +1,7 @@
+# Python 3.14. Versions follow the Home Assistant release the test kit supports.
+pytest-homeassistant-custom-component==0.13.375
+habluetooth==7.1.2
+jsonpath-python==1.1.6
+PyTurboJPEG
+pytest-timeout
+pytest-xdist

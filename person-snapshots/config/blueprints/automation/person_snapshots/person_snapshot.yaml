@@ -1,0 +1,167 @@
+blueprint:
+  name: Person snapshot
+  description: >-
+    Saves a picture when a camera sees a person, and sends it to your phone.
+    Create one automation from this blueprint for each camera.
+  domain: automation
+  author: Person snapshots
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    person_sensor:
+      name: Person sensor
+      description: The sensor that turns on when this camera sees a person.
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    camera_entity:
+      name: Camera
+      description: The camera to take the picture from.
+      selector:
+        entity:
+          filter:
+            - domain: camera
+    camera_name:
+      name: Camera name
+      description: >-
+        Shown in alerts and used as the folder name, for example "Front door".
+        Use a different name for each camera.
+      selector:
+        text:
+    placement:
+      name: Where is this camera?
+      description: >-
+        Indoor cameras take pictures only while the alarm is armed away,
+        including the entry delay and a triggered alarm.
+      selector:
+        select:
+          options:
+            - label: Outdoor (always takes pictures)
+              value: outdoor
+            - label: Indoor (only while armed away)
+              value: indoor
+    phones:
+      name: Phones to alert
+      description: Phones with the Home Assistant app.
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    alarm:
+      name: Alarm
+      description: >-
+        Decides when indoor cameras take pictures. Choose the Alarmo area you arm when
+        you go out. Outdoor cameras ignore it.
+      selector:
+        entity:
+          filter:
+            - domain: alarm_control_panel
+    cooldown:
+      name: Time between pictures
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 3600
+          unit_of_measurement: seconds
+          mode: box
+    dashboard_path:
+      name: Page to open from the alert
+      default: /person-snapshots/cameras
+      selector:
+        text:
+    media_folder:
+      name: Media folder name
+      description: >-
+        Keep "local" unless your configuration.yaml has a media_dirs section. Then enter
+        the name it gives to /media.
+      default: local
+      selector:
+        text:
+
+# "single" plus the delay at the end is what limits how often pictures are taken.
+mode: single
+max_exceeded: silent
+
+# Not limited to "from off": some cameras, such as Tapo, report "unknown" after a restart
+# until they first see someone. Coming back from "unavailable" is a reconnection.
+triggers:
+  - trigger: state
+    entity_id: !input person_sensor
+    not_from: unavailable
+    to: "on"
+
+variables:
+  camera_name: !input camera_name
+  placement: !input placement
+  alarm: !input alarm
+  phones: !input phones
+  dashboard_path: !input dashboard_path
+  media_folder: !input media_folder
+  camera_slug: "{{ camera_name | slugify }}"
+  picture: "{{ now().strftime('%Y-%m-%d_%H-%M-%S') }}.jpg"
+  seen_at: "{{ now().strftime('%H:%M') }}"
+  # Alarmo leaves "armed_away" as soon as a door opens, so a break-in has to be
+  # recognised by the mode it was armed in.
+  armed_away: >-
+    {{ states(alarm) == 'armed_away'
+       or (states(alarm) in ['pending', 'triggered']
+           and state_attr(alarm, 'arm_mode') in ['armed_away', none]) }}
+
+conditions:
+  - condition: template
+    value_template: "{{ placement == 'outdoor' or armed_away }}"
+
+actions:
+  - action: camera.snapshot
+    continue_on_error: true
+    target:
+      entity_id: !input camera_entity
+    data:
+      filename: "/media/person_snapshots/{{ camera_slug }}/{{ picture }}"
+  # A snapshot can fail without an error, so this checks that the file exists.
+  - action: shell_command.person_snapshots_publish
+    continue_on_error: true
+    data:
+      camera: "{{ camera_slug }}"
+      file: "{{ picture }}"
+    response_variable: published
+  - variables:
+      saved: "{{ published is defined and published.returncode == 0 }}"
+      alert_data:
+        url: "{{ dashboard_path }}"
+        clickAction: "{{ dashboard_path }}"
+        group: person-snapshots
+        channel: Person snapshots
+        importance: high
+        priority: high
+        ttl: 0
+  - if: "{{ saved }}"
+    then:
+      - event: person_snapshot_saved
+        event_data:
+          camera: "{{ camera_slug }}"
+          name: "{{ camera_name }}"
+          file: "{{ picture }}"
+  - repeat:
+      for_each: "{{ phones }}"
+      sequence:
+        - action: script.turn_on
+          target:
+            entity_id: script.person_snapshots_alert
+          data:
+            variables:
+              phone: "{{ repeat.item }}"
+              title: "Person seen: {{ camera_name }}"
+              message: >-
+                {{ seen_at if saved else
+                   seen_at ~ '. The picture could not be saved. Check that the camera is online.' }}
+              data: >-
+                {{ dict(alert_data,
+                        image='/media/' ~ media_folder ~ '/person_snapshots/'
+                              ~ camera_slug ~ '/' ~ picture)
+                   if saved else alert_data }}
+  - delay:
+      seconds: !input cooldown
