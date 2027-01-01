@@ -53,6 +53,8 @@ Then restart Home Assistant.
 1. Go to **Settings > Automations & scenes > Blueprints** and choose **Person snapshot**.
 2. Fill in the form and save. The camera name you type here is used again in steps 4 and 5.
    If you have several Alarmo areas, choose the one you arm when you go out.
+   If your `configuration.yaml` has a `media_dirs:` section, set **Media folder name** to
+   the name it gives to `/media`. Otherwise alerts arrive without a picture.
 3. Open the automation's **⋮** menu and choose **Run actions**.
 
 You should get an alert with a picture. If you do, saving and alerts both work.
@@ -76,6 +78,7 @@ Do this after step 3, because the picture has to exist first.
 3. Open the dashboard, choose the pencil, then **⋮ > Raw configuration editor**.
 4. Replace everything with the contents of [`dashboard.yaml`](dashboard.yaml).
 5. Keep one block per camera, and change `front_door` and `driveway` to your camera names.
+   If you changed the media folder name in step 3, also change `local` in the links.
 
 ### 6. Turn on the clean-up
 
@@ -123,7 +126,7 @@ Assistant's media page shows pictures. Choose one to open it.
 | No alert at all | Check that the person sensor changes when you walk past the camera. Then use **Run actions** to test the rest. |
 | No alert from one camera | Look at the history of its person sensor. If it never changes, check person detection in the camera's own app. |
 | No alert from an indoor camera | The alarm area chosen in its automation was not armed away. |
-| Alert arrives without a picture | The phone could not reach Home Assistant. Check that the app works on mobile data. |
+| Alert arrives without a picture | The **Media folder name** in the camera's automation is wrong (see step 3), or the phone could not reach Home Assistant. Check that the app works on mobile data. |
 | Local File says the path is not readable | Do step 3 first, then check the camera name in the path. |
 
 ## Tests

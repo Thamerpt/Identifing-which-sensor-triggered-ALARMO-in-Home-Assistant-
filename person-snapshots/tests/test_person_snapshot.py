@@ -72,6 +72,16 @@ async def test_person_saves_picture_and_alerts_every_phone(home):
     assert data["url"] == data["clickAction"] == "/person-snapshots/cameras"
 
 
+async def test_picture_link_uses_the_chosen_media_folder(home):
+    """A custom media_dirs setting replaces the default folder name, "local"."""
+    await add_camera(home, media_folder="media")
+    await person(home)
+    call = (await alerts(home))[0]
+    (picture,) = home.pictures("front_door")
+    image = call.data["data"]["image"]
+    assert image == f"/media/media/person_snapshots/front_door/{picture.name}"
+
+
 async def test_one_picture_per_minute(home):
     await add_camera(home)
     await person(home)

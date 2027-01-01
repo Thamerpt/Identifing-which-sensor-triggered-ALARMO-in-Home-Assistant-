@@ -2,7 +2,8 @@
 #
 # There is one block per camera, starting at "- type: grid". To add a camera, copy a
 # block and change the heading and every "front_door". That word is the camera name you
-# chose in the automation, in lower case with _ for spaces.
+# chose in the automation, in lower case with _ for spaces. "local" in the links is the
+# media folder name from the automation.
 views:
   - title: Cameras
     path: cameras
